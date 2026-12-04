@@ -2,8 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>버스타기 경로 안내</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3D5BAB">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="버스타기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
-.app{display:grid;grid-template-columns:400px minmax(0,1fr);height:100dvh}
+.app{padding-top:env(safe-area-inset-top);display:grid;grid-template-columns:400px minmax(0,1fr);height:100dvh}
 #map{background:var(--panel);min-height:300px}
 .side{overflow-y:auto;border-right:1px solid var(--line);display:flex;flex-direction:column}
 header{padding:18px 18px 8px;display:flex;align-items:center;gap:10px}
@@ -62,13 +70,13 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 dialog p{font-size:14px;color:var(--mute);margin:6px 0}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .row .btn{padding:0 18px}
-@media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:42dvh auto;height:auto}#map{order:-1;position:sticky;top:0;z-index:1}.side{border:0;overflow:visible}}
+@media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:42dvh auto;height:auto}#map{order:-1;position:sticky;top:env(safe-area-inset-top);z-index:1}.side{border:0;overflow:visible}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <header><h1>버스타기</h1><button class="ghost" id="keysBtn" type="button">API 키 설정</button></header>
+    <header><h1>버스타기</h1><button class="ghost" id="installBtn" type="button" hidden>앱 설치</button><button class="ghost" id="keysBtn" type="button">API 키 설정</button></header>
     <div class="search">
       <div class="field"><span class="dot" style="background:#00a84d"></span><div class="t"><span id="originTxt">현재 위치 찾는 중…</span><small>출발: 현재 위치 (지도를 길게 누르면 변경)</small></div><button class="ghost" id="locBtn" type="button">다시</button></div>
       <div class="field"><span class="dot" style="background:var(--warn)"></span><div class="t" id="destBox"><span id="destTxt">목적지를 검색하거나 지도를 누르세요</span></div></div>
@@ -279,6 +287,10 @@ async function init(){
   if (!store.get('oKey')) setStatus('경로를 찾으려면 ODsay 키도 필요합니다. "API 키 설정"에서 넣어주세요.', true);
 }
 init();
+let deferred;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installBtn').hidden = false; });
+$('#installBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').hidden = true; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
